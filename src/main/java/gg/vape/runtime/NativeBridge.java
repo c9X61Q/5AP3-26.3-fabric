@@ -637,7 +637,7 @@ public class NativeBridge {
             } else if (vanilla12111 || fabric12111) {
                 detectedVersion = 61;
             } else {
-                detectedVersion = 110;
+                detectedVersion = Vanilla262Mappings.getRuntimeMappingVersion();
             }
         }
         if (detectedVersion != 0) {
@@ -694,7 +694,7 @@ public class NativeBridge {
         switch (version) {
             case 13: case 15: case 23: case 28: case 35: case 36: case 37:
             case 50: case 51: case 54: case 55: case 56: case 60: case 61:
-            case 100: case 110:
+            case 100: case 110: case 120:
                 return true;
             default:
                 return false;
@@ -766,7 +766,7 @@ public class NativeBridge {
             return Vanilla12111Mappings.resolveClass(
                     internalName, contextLoader, bridgeLoader);
         }
-        if (mappingVersion == 110) {
+        if (mappingVersion == 110 || mappingVersion == 120) {
             if (fabric262Runtime) {
                 return Fabric262Mappings.resolveClass(
                         internalName, contextLoader, bridgeLoader);

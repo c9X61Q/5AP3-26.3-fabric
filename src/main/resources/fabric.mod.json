@@ -2,8 +2,8 @@
 	"schemaVersion": 1,
 	"id": "vapeinall",
 	"version": "${version}",
-	"name": "5AP3",
-	"description": "5AP3 (Native Fabric Mod) - Vape 4.21 product layer ported to a native Fabric mod for Minecraft 26.2.",
+	"name": "5AP3 26.3 Fabric",
+	"description": "5AP3 (Native Fabric Mod) - Vape 4.21 product layer ported to a native Fabric mod for Minecraft 26.3.",
 	"license": "GPL-3.0",
 	"environment": "client",
 	"entrypoints": {
@@ -16,7 +16,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.2",
+		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

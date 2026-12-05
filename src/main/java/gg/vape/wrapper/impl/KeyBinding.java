@@ -46,6 +46,12 @@ extends Wrapper {
     }
 
     public static void setKeyBindState(KeyBinding keyBinding, boolean bl) {
+        if (ForgeVersion.MC_26_3.d()
+                && keyBinding.getObject() instanceof net.minecraft.client.KeyMapping mapping) {
+            net.minecraft.client.KeyMapping.set(
+                    com.mojang.blaze3d.platform.InputConstants.getKey(mapping.saveString()), bl);
+            return;
+        }
         if (ForgeVersion.MC_1_16_5.d()) {
             KeyBinding.vapeInstance.getMappings().hJ.d(keyBinding.u$src$Lgg_vape_wrapper_impl_InputMappingsInput_$1c10gpv().getObject(), bl);
             return;
@@ -81,6 +87,12 @@ extends Wrapper {
     }
 
     public static void onTick(KeyBinding keyBinding) {
+        if (ForgeVersion.MC_26_3.d()
+                && keyBinding.getObject() instanceof net.minecraft.client.KeyMapping mapping) {
+            net.minecraft.client.KeyMapping.click(
+                    com.mojang.blaze3d.platform.InputConstants.getKey(mapping.saveString()));
+            return;
+        }
         if (ForgeVersion.MC_1_16_5.d()) {
             KeyBinding.vapeInstance.getMappings().hJ.x(keyBinding.u$src$Lgg_vape_wrapper_impl_InputMappingsInput_$1c10gpv().getObject());
             return;

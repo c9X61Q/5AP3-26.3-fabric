@@ -51,6 +51,9 @@ extends Mapping {
     }
 
     public Object D(Object object) {
+        if (ForgeVersion.MC_26_3.d() && object instanceof net.minecraft.core.Vec3i position) {
+            return new net.minecraft.core.BlockPos(position.getX(), position.getY(), position.getZ());
+        }
         return this.V.newInstance(object);
     }
 
@@ -70,7 +73,9 @@ extends Mapping {
     private MBlockPos(String[] stringArray) {
         super(MappedClasses.lf);
         String[] stringArray2 = stringArray;
-        if (ForgeVersion.MC_1_20_6.d()) {
+        if (ForgeVersion.MC_26_3.d()) {
+            this.V = null;
+        } else if (ForgeVersion.MC_1_20_6.d()) {
             Class[] classArray = new Class[]{MappedClasses.FD};
             Class<Void> clazz = Void.TYPE;
             boolean bl = false;

@@ -87,6 +87,10 @@ public class RuntimeNameMappingRegistry {
             }
             case 110: {
                 memberNameRemapTable = new MemberNameRemapTableV110();
+                break;
+            }
+            case 120: {
+                memberNameRemapTable = new MemberNameRemapTableV120();
             }
         }
         if (memberNameRemapTable != null) {
@@ -149,6 +153,10 @@ public class RuntimeNameMappingRegistry {
             }
             case 110: {
                 classNameRemapTable = new ClassNameRemapTableV110();
+                break;
+            }
+            case 120: {
+                classNameRemapTable = new ClassNameRemapTableV120();
                 break;
             }
             default: {

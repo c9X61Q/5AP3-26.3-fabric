@@ -18,7 +18,7 @@ public final class FabricTimeChanger {
     }
 
     public static long getOverworldTime(ClientLevel level) {
-        return level.clockManager().getTotalTicks(overworldClock(level));
+        return level.clockManager().getInstance(overworldClock(level)).totalTicks();
     }
 
     private static Holder<WorldClock> overworldClock(ClientLevel level) {

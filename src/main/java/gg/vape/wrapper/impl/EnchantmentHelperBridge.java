@@ -9,6 +9,10 @@ extends Wrapper {
     }
 
     public static EnchantmentRegistryAccess createLookup() {
+        if (ForgeVersion.MC_26_3.d()) {
+            return new EnchantmentRegistryAccess(
+                    net.minecraft.data.registries.VanillaRegistries.createWorldLookup());
+        }
         return new EnchantmentRegistryAccess(EnchantmentHelperBridge.vapeInstance.getMappingsMapperCompat().vanillaRegistries.createLookup());
     }
 }

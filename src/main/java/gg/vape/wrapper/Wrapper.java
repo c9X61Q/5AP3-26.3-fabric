@@ -27,6 +27,12 @@ public class Wrapper {
     }
 
     public boolean isInstance(Class clazz) {
+        if (this.I instanceof net.minecraft.world.item.Item
+                && (clazz == gg.vape.wrapper.impl.ModernItemType.Axe.class
+                || clazz == gg.vape.wrapper.impl.ModernItemType.Hoe.class
+                || clazz == gg.vape.wrapper.impl.ModernItemType.Shovel.class)) {
+            return gg.vape.wrapper.impl.ModernItemType.matches(clazz, this.I);
+        }
         return this.isNotNull() && clazz != null && clazz.isInstance(this.I);
     }
 

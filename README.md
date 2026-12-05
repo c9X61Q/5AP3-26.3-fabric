@@ -1,6 +1,6 @@
-# 5AP3 (Native Fabric Mod)
+# 5AP3 26.3 Fabric
 
-Vape 4.21 产品层改写为 **Minecraft 26.2 + Fabric API** 原生客户端模组。
+Vape 4.21 产品层改写为 **Minecraft 26.3 + Fabric API** 原生客户端模组。
 
 产品层业务逻辑（模块、HUD、配置、事件体系、渲染管线）保留原有实现，原来的 Java agent / Javassist 注入 / JNI 桥接替换为 Fabric Mixin 入口，因此不需要 instrumentation agent，直接放进 `mods/` 即可加载。
 
@@ -8,9 +8,9 @@ Vape 4.21 产品层改写为 **Minecraft 26.2 + Fabric API** 原生客户端模�
 
 | 项 | 版本 |
 |---|---|
-| Minecraft | 26.2 |
+| Minecraft | 26.3 |
 | Fabric Loader | >= 0.20.1 |
-| Fabric API | 0.161.0+26.2 |
+| Fabric API | 0.169.0+26.3 |
 | Java | 25 |
 
 ## 构建
@@ -19,7 +19,7 @@ Vape 4.21 产品层改写为 **Minecraft 26.2 + Fabric API** 原生客户端模�
 ./gradlew build
 ```
 
-产物：`build/libs/vapeinall-4.21-fabric.jar`，复制到实例的 `mods/` 目录。
+产物：`build/libs/vapeinall-4.21-26.3-fabric.jar`，复制到实例的 `mods/` 目录。
 
 ## 场景测试
 
@@ -44,17 +44,19 @@ src/main/java/gg/vape/
 └── ui/            ClickGUI 与 HUD
 ```
 
-## 26.2 适配说明
+## 26.3 适配说明
 
-原产品层通过字节码注入挂载事件，26.2 上没有可用 agent，因此改由 Mixin 直接派发。主要差异点：
+原产品层通过字节码注入挂载事件，26.3 上改由 Fabric Mixin 直接派发。主要差异点：
 
+- 输入后端由 GLFW 迁移到 SDL，按键通过 SDL scancode 映射到产品层虚拟键，键名使用 `InputConstants.Type.KEYBOARD`。
 - 一帧拆分为 `extract → render`，渲染相关事件在 `GameRenderer.extract` / `renderLevel` 派发。
-- 雾效改为 `FogData` 结构体，Clear Water 改写 `environmentalStart/End`。
-- 世界时间改由 `ClientClockManager` 管理，`setDayTime` 已移除。
-- 聊天消息接口新增 `GuiMessageSource` 参数。
-- 实体渲染使用 `EntityRenderState`，不再直接持有实体引用。
+- GPU 缓冲区类型迁移到 RenderPearl，世界投影矩阵从 `CameraRenderState.projectionMatrix` 获取。
+- 第一人称手部渲染使用 `FirstPersonHandsAndItemsRenderer` 与对应渲染状态。
+- 雾效使用 `FogData`，Clear Water 改写 `environmentalStart/End`。
+- 世界时间通过 `ClientClockManager.getInstance(...).totalTicks()` 读取。
+- 聊天消息接口使用 `GuiMessageSource`，实体渲染使用 `EntityRenderState`。
 
-部分旧版本专属功能（Chams、ESP Outline/Skeleton、1.8.9 Blockhit 等）在 26.2 上按产品层原有版本约束不注册，属于既有设计而非移植缺失。
+部分旧版本专属功能（Chams、ESP Outline/Skeleton、1.8.9 Blockhit 等）在 26.3 上按产品层原有版本约束不注册，属于既有设计而非移植缺失。
 
 ## 许可
 

@@ -2,7 +2,7 @@ package gg.vape.config;
 
 import gg.vape.Vape;
 import gg.vape.input.BindSet;
-import gg.vape.input.GlfwToVirtualKeyCodeMap;
+import gg.vape.input.SdlToVirtualKeyCodeMap;
 import gg.vape.input.KeyBindingInputState;
 import gg.vape.input.KeyboardCodeUtil;
 import gg.vape.input.KeyboardInput;
@@ -251,7 +251,7 @@ public class ClientSettings {
             if (ForgeVersion.MC_1_16_5.v()) {
                 keyCode = KeyboardCodeUtil.convertLegacyKeyCode(keyCode);
             } else {
-                int virtualKey = GlfwToVirtualKeyCodeMap.toVirtualKey(keyCode);
+                int virtualKey = SdlToVirtualKeyCodeMap.toVirtualKey(keyCode);
                 if (virtualKey != 0) {
                     keyCode = virtualKey;
                 }

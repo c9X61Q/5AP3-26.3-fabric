@@ -1,6 +1,6 @@
 package gg.vape.reflect;
 
-/** Resolves official names in the unobfuscated Minecraft 26.2 Fabric runtime. */
+/** Resolves official names in the unobfuscated Minecraft 26.2/26.3 Fabric runtime. */
 public final class Fabric262Mappings {
     private static final String FABRIC_LAUNCHER_CLASS =
             "net/fabricmc/loader/impl/launch/FabricLauncherBase";

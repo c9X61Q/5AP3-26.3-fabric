@@ -1,10 +1,10 @@
 package gg.vape.fabric.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import gg.vape.input.InputEventDispatcher;
 import gg.vape.module.none.ClientSettings;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,11 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MouseHandlerMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void vapeinall$dispatchButton(long window, MouseButtonInfo buttonInfo, int action, CallbackInfo ci) {
-        if (action != GLFW.GLFW_PRESS && action != GLFW.GLFW_RELEASE) {
+        if (action != InputConstants.PRESS && action != InputConstants.RELEASE) {
             return;
         }
-        int button = buttonInfo.button();
-        boolean pressed = action == GLFW.GLFW_PRESS;
+        int button = gg.vape.input.SdlMouseButtonMap.toButtonIndex(buttonInfo.button());
+        if (button < 0) {
+            return;
+        }
+        boolean pressed = action == InputConstants.PRESS;
         int notification;
         long metadata = 0L;
         if (button >= 0 && button <= 2) {
@@ -35,7 +38,8 @@ public abstract class MouseHandlerMixin {
     }
 
     @Inject(method = "onMove", at = @At("HEAD"))
-    private void vapeinall$dispatchMove(long window, double x, double y, CallbackInfo ci) {
+    private void vapeinall$dispatchMove(long window, double x, double y,
+                                        double deltaX, double deltaY, CallbackInfo ci) {
         InputEventDispatcher dispatcher = InputEventDispatcher.getInstance();
         dispatcher.setWindowHandle(window);
         int mouseX = (int) x;

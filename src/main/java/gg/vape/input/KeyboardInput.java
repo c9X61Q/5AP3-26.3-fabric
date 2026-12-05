@@ -2,8 +2,7 @@ package gg.vape.input;
 
 import gg.vape.input.InputEventDispatcher;
 import gg.vape.input.KeyboardInputState;
-import gg.vape.wrapper.impl.ForgeVersion;
-import org.lwjgl.glfw.GLFW;
+
 
 public class KeyboardInput {
     private static KeyboardInputState cachedState;
@@ -17,11 +16,7 @@ public class KeyboardInput {
             int mouseButton = keyCode + 100;
             return "M" + mouseButton;
         }
-        if (ForgeVersion.MC_1_16_5.d()) {
-            return String.valueOf((char)keyCode);
-        }
-        String name = GLFW.glfwGetKeyName(keyCode, 0);
-        return name != null ? name : String.valueOf((char) keyCode);
+        return KeyboardCodeUtil.getVirtualKeyName(keyCode);
     }
 
 

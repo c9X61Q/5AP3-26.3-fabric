@@ -184,11 +184,11 @@ public class KeyboardCodeUtil {
         if (virtualKey == 192) {
             return GRAVE_KEY_NAME;
         }
-        int glfwKey = GlfwToVirtualKeyCodeMap.toGlfwKeyCode(virtualKey);
-        if (glfwKey < 0) {
+        int scanCode = SdlToVirtualKeyCodeMap.toSdlScancode(virtualKey);
+        if (scanCode <= 0) {
             return String.format("VK_%02X", virtualKey);
         }
-        String name = InputConstants.Type.KEYSYM.getOrCreate(glfwKey).getDisplayName().getString();
+        String name = InputConstants.Type.KEYBOARD.getOrCreate(scanCode).getDisplayName().getString();
         return name == null || name.isBlank() ? String.format("VK_%02X", virtualKey) : name;
     }
 
@@ -205,8 +205,7 @@ public class KeyboardCodeUtil {
 
 
     public static void disableLegacyRepeatEvents() {
-        // LWJGL2 repeat events only existed on the legacy path; GLFW delivers
-        // repeat through its key callback, so there is nothing to toggle.
+        // SDL delivers repeat through its key event, so there is nothing to toggle.
     }
 }
 

@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Resolves official names in the unobfuscated Minecraft 26.2 client. */
+/** Resolves official names in the unobfuscated Minecraft 26.2/26.3 client. */
 public final class Vanilla262Mappings {
     private static final String MINECRAFT_CLASS =
             "net/minecraft/client/Minecraft";
@@ -24,6 +24,7 @@ public final class Vanilla262Mappings {
             "net/minecraft/client/player/AbstractClientPlayer";
     private static final String LEVEL_CLASS =
             "net/minecraft/world/level/Level";
+    private static volatile int runtimeMappingVersion;
 
     private Vanilla262Mappings() {
     }
@@ -41,6 +42,10 @@ public final class Vanilla262Mappings {
             }
         }
         return null;
+    }
+
+    public static int getRuntimeMappingVersion() {
+        return runtimeMappingVersion;
     }
 
     public static boolean isRuntimePresent(ClassLoader... preferredLoaders) {
@@ -107,11 +112,20 @@ public final class Vanilla262Mappings {
                 return false;
             }
             JsonObject version = element.getAsJsonObject();
-            return "26.2".equals(getString(version, "id"))
-                    && "26.2".equals(getString(version, "name"))
-                    && getInteger(version, "world_version") == 4903
-                    && getInteger(version, "protocol_version") == 776
-                    && getInteger(version, "java_version") == 25;
+            String id = getString(version, "id");
+            String name = getString(version, "name");
+            int worldVersion = getInteger(version, "world_version");
+            int protocolVersion = getInteger(version, "protocol_version");
+            if ("26.2".equals(id) && "26.2".equals(name)
+                    && worldVersion == 4903 && protocolVersion == 776) {
+                runtimeMappingVersion = 110;
+            } else if ("26.3".equals(id) && "26.3".equals(name)
+                    && worldVersion == 5023 && protocolVersion == 777) {
+                runtimeMappingVersion = 120;
+            } else {
+                return false;
+            }
+            return getInteger(version, "java_version") == 25;
         }
         catch (Exception ignored) {
             return false;

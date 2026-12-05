@@ -1,12 +1,13 @@
 package gg.vape.fabric.mixin;
 
-import gg.vape.input.GlfwToVirtualKeyCodeMap;
+import com.mojang.blaze3d.platform.InputConstants;
+import gg.vape.input.SdlToVirtualKeyCodeMap;
 import gg.vape.input.InputEventDispatcher;
 import gg.vape.module.none.ClientSettings;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLScancode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,17 +20,17 @@ public abstract class KeyboardHandlerMixin {
         if (event.key() < 0) {
             return;
         }
-        int virtualKey = GlfwToVirtualKeyCodeMap.toVirtualKey(event.key());
-        long metadata = ((long) event.scancode() << 16)
-                | ((event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT
-                || event.key() == GLFW.GLFW_KEY_RIGHT_CONTROL
-                || event.key() == GLFW.GLFW_KEY_RIGHT_ALT) ? 0x1000000L : 0L);
+        int virtualKey = SdlToVirtualKeyCodeMap.toVirtualKey(event.key());
+        long metadata = ((long) event.key() << 16)
+                | ((event.key() == SDLScancode.SDL_SCANCODE_RSHIFT
+                || event.key() == SDLScancode.SDL_SCANCODE_RCTRL
+                || event.key() == SDLScancode.SDL_SCANCODE_RALT) ? 0x1000000L : 0L);
         InputEventDispatcher dispatcher = InputEventDispatcher.getInstance();
         dispatcher.setWindowHandle(window);
-        int notification = action == GLFW.GLFW_RELEASE ? 257 : 256;
+        int notification = action == InputConstants.RELEASE ? 257 : 256;
         boolean guiOpen = ClientSettings.INSTANCE != null && !ClientSettings.INSTANCE.isInputEnabled();
         boolean handled = dispatcher.dispatch(notification, virtualKey, metadata);
-        if (guiOpen && ClientSettings.INSTANCE.getBind().handleInput(virtualKey, action != GLFW.GLFW_RELEASE)) {
+        if (guiOpen && ClientSettings.INSTANCE.getBind().handleInput(virtualKey, action != InputConstants.RELEASE)) {
             handled = true;
         }
         if (handled) {

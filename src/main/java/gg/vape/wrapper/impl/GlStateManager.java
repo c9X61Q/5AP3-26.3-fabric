@@ -111,7 +111,7 @@ extends Wrapper {
     }
 
     public static void disableBlend() {
-        if (ForgeVersion.MC_1_7_10.L()) {
+        if (ForgeVersion.MC_1_7_10.L() || ForgeVersion.MC_26_3.d()) {
             OpenGlBackendHolder.backend.disableCapability(3042);
             return;
         }
@@ -142,7 +142,7 @@ extends Wrapper {
     public static void bindTexture(int n) {
         Object object;
         Object[] objectArray;
-        if (ForgeVersion.MC_1_7_10.L()) {
+        if (ForgeVersion.MC_1_7_10.L() || ForgeVersion.MC_26_3.d()) {
             GL11.glBindTexture((int)3553, (int)n);
             return;
         }
@@ -240,7 +240,7 @@ extends Wrapper {
     }
 
     public static void enableBlend() {
-        if (ForgeVersion.MC_1_7_10.L()) {
+        if (ForgeVersion.MC_1_7_10.L() || ForgeVersion.MC_26_3.d()) {
             OpenGlBackendHolder.backend.enableCapability(3042);
             return;
         }

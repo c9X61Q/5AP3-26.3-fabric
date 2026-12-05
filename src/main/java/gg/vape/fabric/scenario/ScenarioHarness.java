@@ -104,6 +104,10 @@ public final class ScenarioHarness {
             client.hitResult = new net.minecraft.world.phys.EntityHitResult(attackTarget);
         }
         if (readyTicks == 1) {
+            if (client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) {
+                respawnPlayer();
+                client.gui.setScreen(null);
+            }
             forceCreativeAndHeal(client);
             log.add("world ready at total tick " + ticks + " " + readiness());
             System.err.println("[scenario] world ready at total tick " + ticks);
@@ -140,40 +144,40 @@ public final class ScenarioHarness {
         } else if (readyTicks == RESPAWN_TICK) {
             respawnPlayer();
         } else if (readyTicks == GUI_OPEN_TICK) {
-            pressRealKey(344, 1);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 4) {
-            pressRealKey(344, 0);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 0);
             System.err.println("[scenario] after RShift press: " + guiState());
         } else if (readyTicks == GUI_OPEN_TICK + 10) {
             startBindProbe(false);
         } else if (readyTicks == GUI_OPEN_TICK + 12) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_A, 1);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_A, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 14) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_A, 0);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_A, 0);
         } else if (readyTicks == GUI_OPEN_TICK + 16) {
             recordBindProbe("keyboardA", 65, "A", true);
         } else if (readyTicks == GUI_OPEN_TICK + 18) {
             startBindProbe(false);
         } else if (readyTicks == GUI_OPEN_TICK + 20) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F5, 1);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_F5, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 22) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_F5, 0);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_F5, 0);
         } else if (readyTicks == GUI_OPEN_TICK + 24) {
             recordBindProbe("keyboardF5", 116, "F5", true);
         } else if (readyTicks == GUI_OPEN_TICK + 26) {
             startBindProbe(false);
         } else if (readyTicks == GUI_OPEN_TICK + 28) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, 1);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_LSHIFT, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 30) {
-            pressRealKey(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT, 0);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_LSHIFT, 0);
         } else if (readyTicks == GUI_OPEN_TICK + 32) {
             recordBindProbe("keyboardLeftShift", 160, "Left Shift", true);
         } else if (readyTicks == GUI_OPEN_TICK + 34) {
             startBindProbe(false);
         } else if (readyTicks == GUI_OPEN_TICK + 36) {
-            pressRealMouse(3, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+            pressRealMouse(3, com.mojang.blaze3d.platform.InputConstants.PRESS);
         } else if (readyTicks == GUI_OPEN_TICK + 38) {
-            pressRealMouse(3, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+            pressRealMouse(3, com.mojang.blaze3d.platform.InputConstants.RELEASE);
         } else if (readyTicks == GUI_CAPTURE_TICK) {
             recordBindProbe("mouseButton4", -97, "M4", true);
             requestCapture(gui);
@@ -181,20 +185,21 @@ public final class ScenarioHarness {
         } else if (readyTicks == GUI_CAPTURE_TICK + 2) {
             startBindProbe(false);
         } else if (readyTicks == GUI_CAPTURE_TICK + 3) {
-            pressRealMouse(0, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.PRESS);
         } else if (readyTicks == GUI_CAPTURE_TICK + 5) {
             removeBindThroughComponent();
         } else if (readyTicks == GUI_CAPTURE_TICK + 6) {
-            pressRealMouse(0, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.RELEASE);
         } else if (readyTicks == GUI_CAPTURE_TICK + 8) {
             recordBindRemoval();
             restoreBindProbe();
         } else if (readyTicks == GUI_CLOSE_TICK) {
-            pressRealKey(344, 1);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 1);
         } else if (readyTicks == GUI_CLOSE_TICK + 4) {
-            pressRealKey(344, 0);
+            pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 0);
             System.err.println("[scenario] gui closed: " + guiState());
         } else if (readyTicks == GUI_CLOSE_TICK + 5) {
+            client.mouseHandler.grabMouse();
             summonAttackTarget(client);
         } else if (readyTicks == GUI_CLOSE_TICK + 8) {
             startAutoClicker(client);
@@ -405,6 +410,7 @@ public final class ScenarioHarness {
             client.player.setPos(client.player.getX(), 70.0, client.player.getZ());
             client.player.setDeltaMovement(0.0, 0.0, 0.0);
             spawnRemotePlayer(client);
+            client.getConnection().sendCommand("kill @e[type=minecraft:zombie,distance=..8]");
             String command = String.format(java.util.Locale.ROOT,
                     "summon minecraft:zombie %.3f 70.0 %.3f {NoAI:1b,NoGravity:1b,Invulnerable:1b,PersistenceRequired:1b}",
                     client.player.getX() + 2.0, client.player.getZ());
@@ -481,6 +487,8 @@ public final class ScenarioHarness {
             java.util.List<net.minecraft.world.entity.monster.zombie.Zombie> targets = client.level.getEntitiesOfClass(
                     net.minecraft.world.entity.monster.zombie.Zombie.class,
                     client.player.getBoundingBox().inflate(6.0));
+            targets.removeIf(target -> !target.isAlive());
+            targets.sort(java.util.Comparator.comparingDouble(client.player::distanceToSqr));
             if (targets.isEmpty()) {
                 log.add("behavior AutoClicker failed: no target");
                 return;
@@ -527,7 +535,7 @@ public final class ScenarioHarness {
             autoAttackBaseline = ScenarioCounters.preAttack.get();
             autoPostAttackBaseline = ScenarioCounters.postAttack.get();
             Vape.INSTANCE.getModManager().getMod("AutoClicker").setEnabled(true, true);
-            pressRealMouse(0, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.PRESS);
             log.add("behavior AutoClicker holding attack on entity " + attackTarget.getId());
         }
         catch (Throwable error) {
@@ -543,7 +551,7 @@ public final class ScenarioHarness {
         boolean blocked = clicker.isClickCycleBlocked();
         boolean gameFocused = gg.vape.wrapper.impl.Minecraft.a();
         String hit = String.valueOf(client.hitResult);
-        pressRealMouse(0, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+        pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.RELEASE);
         Vape.INSTANCE.getModManager().getMod("AutoClicker").setEnabled(false, true);
         float reach = ((gg.vape.module.render.hud.ReachDisplayHudModule)
                 Vape.INSTANCE.getModManager().getMod("Reach Display")).getLastReach();
@@ -571,7 +579,8 @@ public final class ScenarioHarness {
                     "onButton", long.class, net.minecraft.client.input.MouseButtonInfo.class, int.class);
             onButton.setAccessible(true);
             onButton.invoke(client.mouseHandler, client.getWindow().handle(),
-                    new net.minecraft.client.input.MouseButtonInfo(button, 0), action);
+                    new net.minecraft.client.input.MouseButtonInfo(
+                            gg.vape.input.SdlMouseButtonMap.toSdlButton(button), 0), action);
             log.add("real mouse " + button + " action=" + action + " sent");
         }
         catch (Throwable error) {
@@ -585,7 +594,7 @@ public final class ScenarioHarness {
             client.hitResult = net.minecraft.world.phys.BlockHitResult.miss(
                     client.player.getEyePosition(), net.minecraft.core.Direction.UP,
                     client.player.blockPosition().above(100));
-            pressRealMouse(1, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+            pressRealMouse(1, com.mojang.blaze3d.platform.InputConstants.PRESS);
             log.add("behavior item use started with " + client.player.getMainHandItem().getItem());
         }
         catch (Throwable error) {
@@ -597,7 +606,7 @@ public final class ScenarioHarness {
         try {
             boolean using = client.player.isUsingItem();
             int remaining = client.player.getUseItemRemainingTicks();
-            pressRealMouse(1, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+            pressRealMouse(1, com.mojang.blaze3d.platform.InputConstants.RELEASE);
             client.gameMode.releaseUsingItem(client.player);
             client.gameMode.handleContainerInput(0, 0, 0,
                     net.minecraft.world.inventory.ContainerInput.PICKUP, client.player);
@@ -693,8 +702,8 @@ public final class ScenarioHarness {
         }
     }
 
-    /** Drives the real GLFW -> mixin -> dispatcher -> keybind path. */
-    private static void pressRealKey(int glfwKey, int action) {
+    /** Drives the real SDL -> mixin -> dispatcher -> keybind path. */
+    private static void pressRealKey(int scanCode, int action) {
         try {
             net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
             java.lang.reflect.Method keyPress = net.minecraft.client.KeyboardHandler.class
@@ -702,15 +711,16 @@ public final class ScenarioHarness {
                             net.minecraft.client.input.KeyEvent.class);
             keyPress.setAccessible(true);
             long window = client.getWindow().handle();
+            int keycode = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scanCode,
+                    (short) org.lwjgl.sdl.SDLKeycode.SDL_KMOD_NONE, false);
             net.minecraft.client.input.KeyEvent event =
-                    new net.minecraft.client.input.KeyEvent(glfwKey,
-                            org.lwjgl.glfw.GLFW.glfwGetKeyScancode(glfwKey),
-                            org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT);
+                    new net.minecraft.client.input.KeyEvent(scanCode, keycode,
+                            org.lwjgl.sdl.SDLKeycode.SDL_KMOD_SHIFT);
             keyPress.invoke(client.keyboardHandler, window, action, event);
-            log.add("real key " + glfwKey + " action=" + action + " sent");
+            log.add("real key " + scanCode + " action=" + action + " sent");
         }
         catch (Throwable error) {
-            log.add("real key " + glfwKey + " failed: " + error);
+            log.add("real key " + scanCode + " failed: " + error);
             System.err.println("[scenario] real key failed: " + error);
             error.printStackTrace();
         }
@@ -743,9 +753,9 @@ public final class ScenarioHarness {
         try {
             List<Integer> actualCodes = new ArrayList<>(bindProbeModule.getBind().getBoundInputs());
             String actualName = bindProbeModule.getBind().getBindText();
-            int glfwKey = gg.vape.input.GlfwToVirtualKeyCodeMap.toGlfwKeyCode(expectedCode);
-            String localizedExpectedName = expectedCode > 0 && glfwKey >= 0
-                    ? com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(glfwKey)
+            int scanCode = gg.vape.input.SdlToVirtualKeyCodeMap.toSdlScancode(expectedCode);
+            String localizedExpectedName = expectedCode > 0 && scanCode > 0
+                    ? com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(scanCode)
                     .getDisplayName().getString() : expectedName;
             boolean capturing = bindProbe.isCapturing();
             boolean codesMatch = actualCodes.equals(java.util.Collections.singletonList(expectedCode));
@@ -807,12 +817,12 @@ public final class ScenarioHarness {
     private static void restoreBindProbe() {
         boolean mappingsPassed = true;
         for (int key = 48; key <= 57; ++key) {
-            mappingsPassed &= gg.vape.input.GlfwToVirtualKeyCodeMap.toVirtualKey(key) == key;
-            mappingsPassed &= gg.vape.input.GlfwToVirtualKeyCodeMap.toGlfwKeyCode(key) == key;
+            int scanCode = gg.vape.input.SdlToVirtualKeyCodeMap.toSdlScancode(key);
+            mappingsPassed &= scanCode > 0 && gg.vape.input.SdlToVirtualKeyCodeMap.toVirtualKey(scanCode) == key;
         }
         for (int key = 65; key <= 90; ++key) {
-            mappingsPassed &= gg.vape.input.GlfwToVirtualKeyCodeMap.toVirtualKey(key) == key;
-            mappingsPassed &= gg.vape.input.GlfwToVirtualKeyCodeMap.toGlfwKeyCode(key) == key;
+            int scanCode = gg.vape.input.SdlToVirtualKeyCodeMap.toSdlScancode(key);
+            mappingsPassed &= scanCode > 0 && gg.vape.input.SdlToVirtualKeyCodeMap.toVirtualKey(scanCode) == key;
         }
         bindRegression.addProperty("alphaNumericMappingsPassed", mappingsPassed);
         bindRegressionFailed |= !mappingsPassed;
@@ -1110,6 +1120,9 @@ public final class ScenarioHarness {
     }
 
     private static String screenName() {
+        if (Vape.INSTANCE == null) {
+            return "boot";
+        }
         try {
             Object screen = gg.vape.wrapper.impl.Minecraft.currentScreen().getObject();
             return screen == null ? "none" : screen.getClass().getSimpleName();

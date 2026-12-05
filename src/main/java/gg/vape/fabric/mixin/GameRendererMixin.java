@@ -50,7 +50,7 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
-    private void vapeinall$postMouseUpdate(DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void vapeinall$postMouseUpdate(CallbackInfo ci) {
         if (gg.vape.Vape.INSTANCE == null || gg.vape.Vape.INSTANCE.getMappings() == null) {
             return;
         }
@@ -68,7 +68,7 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void vapeinall$renderOverlay(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+    private void vapeinall$renderOverlay(CallbackInfo ci) {
         try {
             EventRenderWorldPassExecutorDrain.EXECUTOR.runPending();
         }
@@ -85,7 +85,8 @@ public abstract class GameRendererMixin {
             if (net.minecraft.client.Minecraft.getInstance().level != null) {
                 EventRender2D.create();
             }
-            new EventPostRenderTick(deltaTracker.getGameTimeDeltaTicks()).fire();
+            new EventPostRenderTick(net.minecraft.client.Minecraft.getInstance()
+                    .getDeltaTracker().getGameTimeDeltaTicks()).fire();
         }
         catch (Throwable error) {
             gg.vape.fabric.scenario.OverlayFailure.report(error);

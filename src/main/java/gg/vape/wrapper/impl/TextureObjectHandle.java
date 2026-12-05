@@ -9,6 +9,12 @@ extends Wrapper {
     }
 
     public int getId() {
+        if (this.I instanceof com.mojang.renderpearl.backend.opengl.GlTexture texture) {
+            return texture.glId();
+        }
+        if (this.I instanceof com.mojang.renderpearl.backend.opengl.GlTextureView view) {
+            return view.glId();
+        }
         return TextureObjectHandle.vapeInstance.getMappingsMapperCompat().gpuTexture.getTextureId(this.I);
     }
 

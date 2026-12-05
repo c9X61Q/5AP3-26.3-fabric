@@ -13,6 +13,9 @@ extends Mapping {
     private MappingMethod handConstructor;
 
     public Object createAnimationPacket() {
+        if (ForgeVersion.MC_26_3.d()) {
+            return net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE;
+        }
         return this.noArgConstructor.newInstance(new Object[0]);
     }
 
@@ -22,6 +25,9 @@ extends Mapping {
 
     private MCPacketAnimation(GuiComponent[] controlFlowState) {
         super(MappedClasses.VF);
+        if (ForgeVersion.MC_26_3.d()) {
+            return;
+        }
         if (controlFlowState != null) {
             if (ForgeVersion.MC_1_12_2.d()) {
                 this.handConstructor = this.Y("<init>", false, Void.TYPE, new Class[]{MappedClasses.Yf});
@@ -34,6 +40,9 @@ extends Mapping {
     }
 
     public Object createAnimationPacket(Object hand) {
+        if (ForgeVersion.MC_26_3.d()) {
+            return net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE;
+        }
         return this.handConstructor.newInstance(hand);
     }
 

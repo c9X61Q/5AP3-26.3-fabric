@@ -750,7 +750,9 @@ public class MappedClasses {
         z_ = MappedClasses.m("net/minecraft/entity/ai/attributes/AttributeModifier");
         Fe = MappedClasses.m("net/minecraft/entity/ai/attributes/IAttribute");
         l = MappedClasses.m("net/minecraft/entity/SharedMonsterAttributes");
-        YP = MappedClasses.m("net/minecraft/item/ItemAxe");
+        YP = ForgeVersion.MC_26_3.d()
+                ? gg.vape.wrapper.impl.ModernItemType.Axe.class
+                : MappedClasses.m("net/minecraft/item/ItemAxe");
         DV = MappedClasses.m("net/minecraft/entity/EntityCreature");
         Yh = MappedClasses.m("net/minecraft/scoreboard/Team");
         zs = MappedClasses.m("net/minecraft/client/renderer/RenderGlobal");
@@ -780,8 +782,12 @@ public class MappedClasses {
         Yi = MappedClasses.m("net/minecraft/item/ItemFishingRod");
         ui = MappedClasses.m("net/minecraft/item/ItemGlassBottle");
         zY = MappedClasses.m("net/minecraft/item/ItemBucket");
-        Ff = MappedClasses.m("net/minecraft/item/ItemHoe");
-        FM = MappedClasses.m("net/minecraft/item/ItemSpade");
+        Ff = ForgeVersion.MC_26_3.d()
+                ? gg.vape.wrapper.impl.ModernItemType.Hoe.class
+                : MappedClasses.m("net/minecraft/item/ItemHoe");
+        FM = ForgeVersion.MC_26_3.d()
+                ? gg.vape.wrapper.impl.ModernItemType.Shovel.class
+                : MappedClasses.m("net/minecraft/item/ItemSpade");
         DW = MappedClasses.m("net/minecraft/init/Items");
         ql = MappedClasses.m("net/minecraft/client/renderer/RenderHelper");
         Df = MappedClasses.m("net/minecraft/network/play/INetHandlerPlayClient");
@@ -888,7 +894,7 @@ public class MappedClasses {
         VZ = MappedClasses.m("com/google/common/collect/Lists");
         F4 = MappedClasses.m("com/google/common/collect/Ordering");
         lH = MappedClasses.m("com/google/common/base/Predicate");
-        zb = MappedClasses.E("org/lwjgl/glfw/GLFW", true);
+        zb = MappedClasses.E("org/lwjgl/sdl/SDLKeyboard", true);
         if (ForgeVersion.MC_1_7_10.Y()) {
             K = MappedClasses.m("net/minecraft/client/renderer/GlStateManager");
             Yp = MappedClasses.m("net/minecraft/world/IWorldNameable");
