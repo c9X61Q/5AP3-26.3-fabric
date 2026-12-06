@@ -148,9 +148,14 @@ public final class ScenarioHarness {
         } else if (readyTicks == GUI_OPEN_TICK + 4) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 0);
             System.err.println("[scenario] after RShift press: " + guiState());
+            moveSearchPointer(client);
         } else if (readyTicks == GUI_OPEN_TICK + 10) {
             runSearchTextProbe(client);
             startBindProbe(false);
+        } else if (readyTicks == GUI_OPEN_TICK + 6) {
+            runSearchFocusClickProbe(client);
+        } else if (readyTicks == GUI_OPEN_TICK + 8) {
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.RELEASE);
         } else if (readyTicks == GUI_OPEN_TICK + 12) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_A, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 14) {
@@ -598,14 +603,17 @@ public final class ScenarioHarness {
         try {
             gg.vape.module.none.ClientSettings.activeComponent = input;
             input.o(200.0);
+            boolean textInputActive = org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(
+                    client.getWindow().handle());
             client.keyboardHandler.textInput(client.getWindow().handle(), "speed");
             String actual = input.getText();
-            boolean passed = "speed".equals(actual);
+            boolean passed = textInputActive && "speed".equals(actual);
+            bindRegression.addProperty("sdlTextInputActive", textInputActive);
             bindRegression.addProperty("searchTextInputActual", actual);
             bindRegression.addProperty("searchTextInputPassed", passed);
             bindRegressionFailed |= !passed;
             log.add("behavior Search textInput expected=speed actual=" + actual
-                    + " passed=" + passed);
+                    + " sdlActive=" + textInputActive + " passed=" + passed);
         }
         catch (Throwable error) {
             bindRegression.addProperty("searchTextInputPassed", false);
@@ -614,6 +622,40 @@ public final class ScenarioHarness {
         }
         finally {
             gg.vape.module.none.ClientSettings.activeComponent = previousComponent;
+        }
+    }
+
+    private static void runSearchFocusClickProbe(Minecraft client) {
+        try {
+            gg.vape.ui.click.frame.impl.ModuleSearchFrameHeader header =
+                    gg.vape.module.none.ClientSettings.moduleSearchFrame
+                            .n$src$Lgg_vape_ui_click_frame_impl_ModuleSearchFrameHe$xia8v2();
+            header.H();
+            gg.vape.ui.click.component.input.ModuleSearchInputComponent input =
+                    header.A$src$Lgg_vape_ui_click_component_input_ModuleSearchIn$1efzz7n();
+            input.setText("");
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.PRESS);
+        }
+        catch (Throwable error) {
+            log.add("behavior Search focus click failed: " + error);
+        }
+    }
+
+    private static void moveSearchPointer(Minecraft client) {
+        try {
+            gg.vape.ui.click.frame.impl.ModuleSearchFrameHeader header =
+                    gg.vape.module.none.ClientSettings.moduleSearchFrame
+                            .n$src$Lgg_vape_ui_click_frame_impl_ModuleSearchFrameHe$xia8v2();
+            header.H();
+            gg.vape.ui.click.component.input.ModuleSearchInputComponent input =
+                    header.A$src$Lgg_vape_ui_click_component_input_ModuleSearchIn$1efzz7n();
+            double scale = 2.0 * Vape.INSTANCE.getClientSettings().getGuiScaleFactor();
+            double x = (input.G$src$D$1b2f02a() + input.A() / 2.0) * scale;
+            double y = (input.n() + input.L() / 2.0) * scale;
+            client.mouseHandler.onMove(client.getWindow().handle(), x, y, 0.0, 0.0);
+        }
+        catch (Throwable error) {
+            log.add("behavior Search pointer move failed: " + error);
         }
     }
 
