@@ -149,6 +149,7 @@ public final class ScenarioHarness {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 0);
             System.err.println("[scenario] after RShift press: " + guiState());
         } else if (readyTicks == GUI_OPEN_TICK + 10) {
+            runSearchTextProbe(client);
             startBindProbe(false);
         } else if (readyTicks == GUI_OPEN_TICK + 12) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_A, 1);
@@ -585,6 +586,34 @@ public final class ScenarioHarness {
         }
         catch (Throwable error) {
             log.add("real mouse failed: " + error);
+        }
+    }
+
+    private static void runSearchTextProbe(Minecraft client) {
+        gg.vape.ui.click.component.GuiComponent previousComponent =
+                gg.vape.module.none.ClientSettings.activeComponent;
+        gg.vape.ui.click.component.input.ModuleSearchInputComponent input =
+                new gg.vape.ui.click.component.input.ModuleSearchInputComponent(
+                        (gg.vape.ui.click.frame.impl.ModuleSearchFrameHeader) null);
+        try {
+            gg.vape.module.none.ClientSettings.activeComponent = input;
+            input.o(200.0);
+            client.keyboardHandler.textInput(client.getWindow().handle(), "speed");
+            String actual = input.getText();
+            boolean passed = "speed".equals(actual);
+            bindRegression.addProperty("searchTextInputActual", actual);
+            bindRegression.addProperty("searchTextInputPassed", passed);
+            bindRegressionFailed |= !passed;
+            log.add("behavior Search textInput expected=speed actual=" + actual
+                    + " passed=" + passed);
+        }
+        catch (Throwable error) {
+            bindRegression.addProperty("searchTextInputPassed", false);
+            bindRegressionFailed = true;
+            log.add("behavior Search textInput failed: " + error);
+        }
+        finally {
+            gg.vape.module.none.ClientSettings.activeComponent = previousComponent;
         }
     }
 
