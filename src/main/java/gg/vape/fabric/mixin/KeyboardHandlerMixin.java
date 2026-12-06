@@ -50,4 +50,21 @@ public abstract class KeyboardHandlerMixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = "textInput", at = @At("HEAD"), cancellable = true)
+    private void vapeinall$dispatchText(long window, String text, CallbackInfo ci) {
+        InputEventDispatcher dispatcher = InputEventDispatcher.getInstance();
+        dispatcher.setWindowHandle(window);
+        boolean handled = false;
+        for (int offset = 0; offset < text.length();) {
+            int codepoint = text.codePointAt(offset);
+            for (char character : Character.toChars(codepoint)) {
+                handled |= dispatcher.dispatch(258, character, 0L);
+            }
+            offset += Character.charCount(codepoint);
+        }
+        if (handled) {
+            ci.cancel();
+        }
+    }
 }
