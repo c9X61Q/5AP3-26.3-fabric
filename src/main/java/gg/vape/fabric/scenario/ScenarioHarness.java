@@ -143,6 +143,8 @@ public final class ScenarioHarness {
             enableFunctionalModules();
         } else if (readyTicks == RESPAWN_TICK) {
             respawnPlayer();
+        } else if (readyTicks == GUI_OPEN_TICK - 1) {
+            verifyPreCguiChatInput(client);
         } else if (readyTicks == GUI_OPEN_TICK) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 4) {
@@ -794,6 +796,40 @@ public final class ScenarioHarness {
             log.add("real key " + scanCode + " failed: " + error);
             System.err.println("[scenario] real key failed: " + error);
             error.printStackTrace();
+        }
+    }
+
+    private static void verifyPreCguiChatInput(Minecraft client) {
+        try {
+            client.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
+            gg.vape.fabric.SdlTextInputBridge.sync();
+            boolean active = org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(
+                    client.getWindow().handle());
+            client.keyboardHandler.textInput(client.getWindow().handle(), "chat");
+            java.lang.reflect.Field inputField = net.minecraft.client.gui.screens.ChatScreen.class
+                    .getDeclaredField("input");
+            inputField.setAccessible(true);
+            String actual = ((net.minecraft.client.gui.components.EditBox)
+                    inputField.get(client.gui.screen())).getValue();
+            java.lang.reflect.Field enabledField = com.mojang.blaze3d.platform.TextInputManager.class
+                    .getDeclaredField("textInputEnabled");
+            enabledField.setAccessible(true);
+            boolean managerEnabled = enabledField.getBoolean(client.textInputManager());
+            boolean passed = active && managerEnabled && "chat".equals(actual);
+            bindRegression.addProperty("preCguiChatInputActive", active);
+            bindRegression.addProperty("preCguiChatManagerEnabled", managerEnabled);
+            bindRegression.addProperty("preCguiChatTextActual", actual);
+            bindRegression.addProperty("preCguiChatInputPassed", passed);
+            bindRegressionFailed |= !passed;
+            log.add("behavior Pre-CGUI chat sdlActive=" + active
+                    + " managerEnabled=" + managerEnabled
+                    + " expected=chat actual=" + actual + " passed=" + passed);
+            client.gui.setScreen(null);
+        }
+        catch (Throwable error) {
+            bindRegression.addProperty("preCguiChatInputPassed", false);
+            bindRegressionFailed = true;
+            log.add("behavior Pre-CGUI chat input failed: " + error);
         }
     }
 
