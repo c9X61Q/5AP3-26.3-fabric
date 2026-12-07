@@ -71,6 +71,7 @@ public abstract class GameRendererMixin {
     private void vapeinall$renderOverlay(CallbackInfo ci) {
         try {
             EventRenderWorldPassExecutorDrain.EXECUTOR.runPending();
+            gg.vape.fabric.SdlTextInputBridge.sync();
         }
         catch (Throwable error) {
             gg.vape.fabric.scenario.OverlayFailure.report(error);

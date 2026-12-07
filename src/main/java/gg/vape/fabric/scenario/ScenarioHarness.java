@@ -143,14 +143,21 @@ public final class ScenarioHarness {
             enableFunctionalModules();
         } else if (readyTicks == RESPAWN_TICK) {
             respawnPlayer();
+        } else if (readyTicks == GUI_OPEN_TICK - 1) {
+            verifyPreCguiChatInput(client);
         } else if (readyTicks == GUI_OPEN_TICK) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 4) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_RSHIFT, 0);
             System.err.println("[scenario] after RShift press: " + guiState());
+            moveSearchPointer(client);
         } else if (readyTicks == GUI_OPEN_TICK + 10) {
             runSearchTextProbe(client);
             startBindProbe(false);
+        } else if (readyTicks == GUI_OPEN_TICK + 6) {
+            runSearchFocusClickProbe(client);
+        } else if (readyTicks == GUI_OPEN_TICK + 8) {
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.RELEASE);
         } else if (readyTicks == GUI_OPEN_TICK + 12) {
             pressRealKey(org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_A, 1);
         } else if (readyTicks == GUI_OPEN_TICK + 14) {
@@ -275,6 +282,7 @@ public final class ScenarioHarness {
                     + " content=" + ScenarioCounters.lastChatMessage);
         } else if (readyTicks == GUI_CLOSE_TICK + 27) {
             client.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
+            verifyNativeChatInput(client, "postCgui");
             log.add("behavior GuiOpen vanilla screen count=" + ScenarioCounters.guiOpen.get()
                     + " lastScreen=" + ScenarioCounters.lastGuiScreen);
             client.gui.setScreen(null);
@@ -598,14 +606,17 @@ public final class ScenarioHarness {
         try {
             gg.vape.module.none.ClientSettings.activeComponent = input;
             input.o(200.0);
+            boolean textInputActive = org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(
+                    client.getWindow().handle());
             client.keyboardHandler.textInput(client.getWindow().handle(), "speed");
             String actual = input.getText();
-            boolean passed = "speed".equals(actual);
+            boolean passed = textInputActive && "speed".equals(actual);
+            bindRegression.addProperty("sdlTextInputActive", textInputActive);
             bindRegression.addProperty("searchTextInputActual", actual);
             bindRegression.addProperty("searchTextInputPassed", passed);
             bindRegressionFailed |= !passed;
             log.add("behavior Search textInput expected=speed actual=" + actual
-                    + " passed=" + passed);
+                    + " sdlActive=" + textInputActive + " passed=" + passed);
         }
         catch (Throwable error) {
             bindRegression.addProperty("searchTextInputPassed", false);
@@ -614,6 +625,40 @@ public final class ScenarioHarness {
         }
         finally {
             gg.vape.module.none.ClientSettings.activeComponent = previousComponent;
+        }
+    }
+
+    private static void runSearchFocusClickProbe(Minecraft client) {
+        try {
+            gg.vape.ui.click.frame.impl.ModuleSearchFrameHeader header =
+                    gg.vape.module.none.ClientSettings.moduleSearchFrame
+                            .n$src$Lgg_vape_ui_click_frame_impl_ModuleSearchFrameHe$xia8v2();
+            header.H();
+            gg.vape.ui.click.component.input.ModuleSearchInputComponent input =
+                    header.A$src$Lgg_vape_ui_click_component_input_ModuleSearchIn$1efzz7n();
+            input.setText("");
+            pressRealMouse(0, com.mojang.blaze3d.platform.InputConstants.PRESS);
+        }
+        catch (Throwable error) {
+            log.add("behavior Search focus click failed: " + error);
+        }
+    }
+
+    private static void moveSearchPointer(Minecraft client) {
+        try {
+            gg.vape.ui.click.frame.impl.ModuleSearchFrameHeader header =
+                    gg.vape.module.none.ClientSettings.moduleSearchFrame
+                            .n$src$Lgg_vape_ui_click_frame_impl_ModuleSearchFrameHe$xia8v2();
+            header.H();
+            gg.vape.ui.click.component.input.ModuleSearchInputComponent input =
+                    header.A$src$Lgg_vape_ui_click_component_input_ModuleSearchIn$1efzz7n();
+            double scale = 2.0 * Vape.INSTANCE.getClientSettings().getGuiScaleFactor();
+            double x = (input.G$src$D$1b2f02a() + input.A() / 2.0) * scale;
+            double y = (input.n() + input.L() / 2.0) * scale;
+            client.mouseHandler.onMove(client.getWindow().handle(), x, y, 0.0, 0.0);
+        }
+        catch (Throwable error) {
+            log.add("behavior Search pointer move failed: " + error);
         }
     }
 
@@ -752,6 +797,53 @@ public final class ScenarioHarness {
             log.add("real key " + scanCode + " failed: " + error);
             System.err.println("[scenario] real key failed: " + error);
             error.printStackTrace();
+        }
+    }
+
+    private static void verifyPreCguiChatInput(Minecraft client) {
+        try {
+            client.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
+            verifyNativeChatInput(client, "preCgui");
+        }
+        catch (Throwable error) {
+            bindRegression.addProperty("preCguiChatInputPassed", false);
+            bindRegressionFailed = true;
+            log.add("behavior Pre-CGUI chat input failed: " + error);
+        }
+        finally {
+            client.gui.setScreen(null);
+        }
+    }
+
+    private static void verifyNativeChatInput(Minecraft client, String phase) {
+        try {
+            gg.vape.fabric.SdlTextInputBridge.sync();
+            boolean active = org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(
+                    client.getWindow().handle());
+            client.keyboardHandler.textInput(client.getWindow().handle(), "chat");
+            java.lang.reflect.Field inputField = net.minecraft.client.gui.screens.ChatScreen.class
+                    .getDeclaredField("input");
+            inputField.setAccessible(true);
+            String actual = ((net.minecraft.client.gui.components.EditBox)
+                    inputField.get(client.gui.screen())).getValue();
+            java.lang.reflect.Field enabledField = com.mojang.blaze3d.platform.TextInputManager.class
+                    .getDeclaredField("textInputEnabled");
+            enabledField.setAccessible(true);
+            boolean managerEnabled = enabledField.getBoolean(client.textInputManager());
+            boolean passed = active && managerEnabled && "chat".equals(actual);
+            bindRegression.addProperty(phase + "ChatInputActive", active);
+            bindRegression.addProperty(phase + "ChatManagerEnabled", managerEnabled);
+            bindRegression.addProperty(phase + "ChatTextActual", actual);
+            bindRegression.addProperty(phase + "ChatInputPassed", passed);
+            bindRegressionFailed |= !passed;
+            log.add("behavior " + phase + " chat sdlActive=" + active
+                    + " managerEnabled=" + managerEnabled
+                    + " expected=chat actual=" + actual + " passed=" + passed);
+        }
+        catch (Throwable error) {
+            bindRegression.addProperty(phase + "ChatInputPassed", false);
+            bindRegressionFailed = true;
+            log.add("behavior " + phase + " chat input failed: " + error);
         }
     }
 

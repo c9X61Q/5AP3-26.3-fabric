@@ -286,11 +286,11 @@ extends Mod {
             Minecraft.R();
             this.savedChatKeyState = Minecraft.gameSettings().m$src$Z$1s8ei5l();
             Minecraft.gameSettings().P(false);
-            this.inputEnabled = false;
+            this.setInputEnabled(false);
         } else {
             Minecraft.gameSettings().P(this.savedChatKeyState);
             Vape.debugLog((String)"Gui Closed 2");
-            this.inputEnabled = true;
+            this.setInputEnabled(true);
         }
     }
 
@@ -973,6 +973,7 @@ extends Mod {
 
     public void setInputEnabled(boolean inputEnabled) {
         this.inputEnabled = inputEnabled;
+        gg.vape.fabric.SdlTextInputBridge.setGuiActive(!inputEnabled);
     }
 
     public FrameStackManager getActiveStack() {
